@@ -1,0 +1,64 @@
+name: Build Hotel Kandil APK
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: write   # APK ko GitHub Release me daalne ke liye
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Code download
+        uses: actions/checkout@v4
+
+      - name: Java 17 setup
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Gradle setup
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Signing key taiyar karo (agar Secrets set hain)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+            echo "Release key mil gayi."
+          else
+            echo "::warning::KEYSTORE_BASE64 secret nahi mila. APK temporary debug key se sign hoga; update ke time purane app ke upar install nahi hoga. README me keystore wala step karo."
+          fi
+
+      - name: APK build
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          VERSION_CODE: ${{ github.run_number }}
+        run: gradle :app:assembleRelease --no-daemon --stacktrace
+
+      - name: APK ka naam fix karo
+        run: cp app/build/outputs/apk/release/app-release.apk hotel-kandil.apk
+
+      - name: Artifact upload (Actions page se download)
+        uses: actions/upload-artifact@v4
+        with:
+          name: hotel-kandil-apk
+          path: hotel-kandil.apk
+
+      - name: GitHub Release me publish (website ke Download link ke liye)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Hotel Kandil App v1.0.${{ github.run_number }}
+          make_latest: true
+          files: hotel-kandil.apk
