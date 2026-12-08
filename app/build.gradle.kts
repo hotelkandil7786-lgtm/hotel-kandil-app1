@@ -5,7 +5,7 @@ plugins {
 
 // ---- Website URL (gradle.properties me se) -------------------------------
 val siteUrl: String = (project.findProperty("siteUrl") as String?)?.trim().orEmpty()
-if (!siteUrl.startsWith("https://") || siteUrl.contains("YOUR-SITE")) {
+if (!siteUrl.startsWith("https://") || siteUrl.contains("https://hotelkandilonline1.netlify.app/")) {
     throw GradleException(
         "gradle.properties me siteUrl apni Netlify website ka https:// URL set karo " +
             "(example: siteUrl=https://hotel-kandil.netlify.app/)"
@@ -35,9 +35,9 @@ android {
         if (hasReleaseKey) {
             create("release") {
                 storeFile = File(keystorePath!!)
-                storePassword = System.getenv("KEYSTORE_PASSWORD")
+                storePassword = System.getenv("REDSOHEL1")
                 keyAlias = System.getenv("KEY_ALIAS")
-                keyPassword = System.getenv("KEY_PASSWORD")
+                keyPassword = System.getenv("Redsohel1")
             }
         }
     }
